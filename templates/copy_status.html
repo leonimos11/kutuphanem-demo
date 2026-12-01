@@ -1,0 +1,1 @@
+{% if copy.archived_at %}<span class="tag">Arşiv</span>{% elif copy.overdue %}<span class="tag warn">Gecikmiş</span>{% elif copy.on_loan %}<span class="tag warm">Ödünçte</span>{% else %}<span class="tag {% if copy.reading == 'read' %}read{% endif %}">{{ copy.get_reading_display }}</span>{% endif %}

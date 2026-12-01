@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Dolaplar ve raflar{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Dolaplar ve raflar</h1><p>{{ unplaced }} kitabın konumu atanmamış.</p></div><div class="actions"><a class="button secondary" href="{% url 'add_location' 'raf' %}">+ Raf</a><a class="button" href="{% url 'add_location' 'dolap' %}">+ Dolap</a></div></header>
+{% for cabinet in cabinets %}
+<section class="panel location-panel">
+  <header class="panel-title"><h2>{{ cabinet.name }} <span class="tag">{{ cabinet.total }} kitap</span></h2><div class="actions"><a href="{% url 'add_location' 'raf' %}?dolap={{ cabinet.pk }}">Raf ekle</a><a href="{% url 'edit_location' 'dolap' cabinet.pk %}">Düzenle</a></div></header>
+  <ul class="item-list compact">{% for shelf in shelves %}{% if shelf.cabinet_id == cabinet.id %}<li><a href="{% url 'catalog' %}?shelf={{ shelf.pk }}">{{ shelf.name }}</a><div class="actions"><span>{{ shelf.total }} kitap</span><a href="{% url 'edit_location' 'raf' shelf.pk %}">Düzenle</a></div></li>{% endif %}{% endfor %}</ul>
+</section>
+{% empty %}<section class="panel empty"><h2>İlk dolabınızı oluşturun</h2><p>Dolaba raf ekledikten sonra kitap kopyalarına konum atayabilirsiniz.</p></section>{% endfor %}
+{% endblock %}

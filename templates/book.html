@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'catalog' %}">← Tüm kitaplar</a>
+<header class="page-heading"><div><h1>{{ book.title }}</h1>{% if book.subtitle %}<p>{{ book.subtitle }}</p>{% endif %}</div><div class="actions"><a class="button secondary" href="{% url 'edit_book' book.pk %}">Baskıyı düzenle</a><a class="button" href="{% url 'add_copy' book.pk %}">+ Fiziksel kopya</a></div></header>
+<section class="panel book-detail">
+  <div class="detail-cover">{% if book.cover_key %}<img src="{% url 'cover' book.cover_key %}" alt="{{ book.title }} kapak görseli">{% else %}<div class="cover-design tone-a" aria-hidden="true"><i></i><span>{{ book.title|truncatechars:85 }}</span></div>{% endif %}</div>
+  <div><dl class="facts">
+    <div><dt>Yazar</dt><dd>{% for link in book.author_links.all %}{{ link.author.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
+    <div><dt>Yayınevi</dt><dd>{{ book.publisher|default:"—" }}</dd></div>
+    <div><dt>ISBN-13</dt><dd>{{ book.isbn13|default:"—" }}</dd></div><div><dt>ISBN-10</dt><dd>{{ book.isbn10|default:"—" }}</dd></div>
+    <div><dt>Yayın</dt><dd>{% if book.publication_date %}{{ book.publication_date|date:"d.m.Y" }}{% else %}{{ book.publication_year|default:"—" }}{% endif %}</dd></div>
+    <div><dt>Baskı</dt><dd>{{ book.edition|default:"—" }}</dd></div>
+    <div><dt>Sayfa</dt><dd>{{ book.pages|default:"—" }}</dd></div><div><dt>Dil</dt><dd>{{ book.language|default:"—" }}</dd></div>
+    <div><dt>Kategoriler</dt><dd>{% for category in book.categories.all %}<a href="{% url 'catalog' %}?category={{ category.pk }}">{{ category.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
+    {% if book.sources.open_library %}<div><dt>Kaynak</dt><dd>Open Library</dd></div>{% endif %}
+  </dl>{% if book.description %}<div class="description">{{ book.description|linebreaksbr }}</div>{% endif %}</div>
+</section>
+<section class="panel"><header class="panel-title"><h2>Fiziksel kopyalar</h2></header>
+<ul class="item-list copies">{% for copy in copies %}
+<li><div><div><strong>{{ copy.shelf|default:"Konum atanmamış" }}</strong><small>{{ copy.pk }} · {{ copy.created_at|date:"d.m.Y" }}</small>{% if copy.notes %}<p class="copy-notes">{{ copy.notes|linebreaksbr }}</p>{% endif %}{% for loan in copy.loans.all %}{% if not loan.returned_on %}<p class="{% if loan.due_on and loan.due_on < today %}warning-text{% endif %}">Ödünçte · {{ loan.borrower }}{% if loan.due_on %} · {{ loan.due_on|date:"d.m.Y" }}{% endif %}</p>{% endif %}{% endfor %}</div></div>
+<div class="actions"><span class="tag">{{ copy.get_reading_display }}</span>{% if not copy.archived_at %}<a href="{% url 'edit_copy' copy.pk %}">Düzenle</a><a href="{% url 'give_loan' copy.pk %}">Ödünç ver</a>{% endif %}<a href="{% url 'archive_copy' copy.pk %}">{% if copy.archived_at %}Geri getir{% else %}Arşivle{% endif %}</a></div></li>
+{% empty %}<li>Henüz fiziksel kopya yok.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

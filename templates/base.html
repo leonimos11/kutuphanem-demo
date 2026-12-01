@@ -1,0 +1,47 @@
+{% load static %}<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>{% block title %}Kütüphanem{% endblock %} · Kütüphanem</title>
+  <link rel="stylesheet" href="{% static 'library.css' %}">
+  <script src="{% static 'library.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body {% if request.META.LIBRARY_LOCAL or request.META.LIBRARY_PHONE %}data-lease="{% url 'browser_lease' %}"{% endif %} class="{% if request.user.is_authenticated %}signed-in{% else %}signed-out{% endif %}">
+<a class="skip" href="#icerik">İçeriğe geç</a>
+{% if request.user.is_authenticated %}
+  {% with active=request.resolver_match.url_name %}
+  <aside class="sidebar" id="navigation">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>Kütüphanem<small>Kişisel kitap arşivi</small></span></a>
+    <nav aria-label="Ana menü">
+      <a href="{% url 'dashboard' %}" {% if active == 'dashboard' %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span>Ana panel</a>
+      <a href="{% url 'catalog' %}" {% if active == 'catalog' or active == 'book' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span>Tüm kitaplar</a>
+      <a href="{% url 'scan' %}" {% if active == 'scan' %}aria-current="page"{% endif %}><span aria-hidden="true">▥</span>Barkod okut</a>
+      <a href="{% url 'pending' %}" {% if active == 'pending' %}aria-current="page"{% endif %}><span aria-hidden="true">◷</span>Bekleme listesi</a>
+      <a href="{% url 'locations' %}" {% if active == 'locations' %}aria-current="page"{% endif %}><span aria-hidden="true">▣</span>Dolaplar ve raflar</a>
+      <a href="{% url 'loans' %}" {% if active == 'loans' %}aria-current="page"{% endif %}><span aria-hidden="true">⇄</span>Ödünç kitaplar</a>
+      <a href="{% url 'statistics' %}" {% if active == 'statistics' %}aria-current="page"{% endif %}><span aria-hidden="true">▥</span>İstatistikler</a>
+      <a href="{% url 'backups' %}" {% if active == 'backups' %}aria-current="page"{% endif %}><span aria-hidden="true">↺</span>Yedekleme</a>
+      <a href="{% url 'preferences' %}" {% if active == 'preferences' %}aria-current="page"{% endif %}><span aria-hidden="true">⚙</span>Ayarlar</a>
+    </nav>
+    <form method="post" action="{% url 'logout' %}" class="signout">{% csrf_token %}<button class="quiet" type="submit">Oturumu kapat</button></form>
+  </aside>
+  {% endwith %}
+  <header class="topbar">
+    <button type="button" class="menu-toggle secondary" aria-controls="navigation" aria-expanded="false">Menü</button>
+    <form class="top-search" action="{% url 'catalog' %}" method="get" role="search">
+      <span class="search-icon" aria-hidden="true"></span>
+      <label class="sr-only" for="top-search">Kütüphanede ara</label>
+      <input id="top-search" name="q" placeholder="Kitap, yazar, ISBN ara…" maxlength="140" value="{{ request.GET.q|default:'' }}">
+    </form>
+    <a class="button scan-shortcut" href="{% url 'scan' %}?mod=seri"><span aria-hidden="true">▥</span> Barkod okut</a>
+  </header>
+{% endif %}
+<main id="icerik" class="main">
+  {% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Giriş{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <section class="login-intro">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>Kütüphanem</span></div>
+    <div><h1>Kitaplarınız.<br>Her biri yerli yerinde.</h1><p>Ev kütüphanenizin kişisel kitap arşivi.</p></div>
+    <div class="shelf-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+  <section class="login-box">
+    <h2>Giriş yap</h2>
+    <p class="muted">Yönetici hesabınızla kütüphanenizi açın.</p>
+    {% if request.GET.restore %}<p class="notice success">Yedek geri yüklendi. Tekrar giriş yapın.</p>{% endif %}
+    <form method="post" class="fields">{% csrf_token %}{{ form.as_div }}<button class="button" type="submit">Giriş yap</button></form>
+  </section>
+</div>
+{% endblock %}

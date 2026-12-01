@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Ayarlar{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Ayarlar</h1><p>Kitap bilgisi kaynaklarını yönetin.</p></div></header>
+<section class="panel form-panel narrow"><h2>Harici ISBN sorguları</h2>
+{% if not approved %}<p class="notice">Harici sorgular kapalı. Etkinleştirme için önce Mac’te hizmet yapılandırmasına izin verilmesi gerekir.</p>{% else %}<p>Etkin kaynaklara aradığınız ISBN gönderilir.</p>{% endif %}
+{% if not google_ready %}<p class="muted">Google Books için Mac’te bir API anahtarı yapılandırılmalı.</p>{% endif %}
+<form method="post" class="fields">{% csrf_token %}{{ form.as_div }}{% if approved %}<button type="submit" class="button">Ayarları kaydet</button>{% endif %}</form>
+</section>
+<section class="panel form-panel narrow spacer"><h2>Türkçe baskıları doğrulama</h2><p>ISBN bulunamazsa bilgileri Millî Kütüphane ve halk kütüphaneleri kataloglarından denetleyebilirsiniz.</p>
+<div class="actions"><a href="https://kygm.ktb.gov.tr/TR-135/katalog-tarama.html" target="_blank" rel="noopener noreferrer">Millî Kütüphane kataloğu</a><a href="https://kygm.ktb.gov.tr/TR-133082/aradigim-kitap-hangi-kutuphanede-kutuphaneden-katalog-taramasi-nasil-yapilir.html" target="_blank" rel="noopener noreferrer">Halk kütüphaneleri kataloğu</a></div></section>
+<section class="panel form-panel narrow spacer"><h2>Veri güvenliği</h2><p>Yerel ve harici disk yedekleri yedekleme ekranından izlenebilir.</p><a href="{% url 'backups' %}">Yedeklemeyi aç</a></section>
+{% endblock %}

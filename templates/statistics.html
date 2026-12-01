@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}İstatistikler{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>İstatistikler</h1><p>Koleksiyonunuzun kayıtlarına dayanan dağılımlar.</p></div></header>
+<div class="metrics">
+  <div class="metric"><span>Fiziksel kitap</span><strong>{{ counts.copies }}</strong><small>{{ counts.editions }} farklı baskı</small></div>
+  <div class="metric"><span>Yazar</span><strong>{{ counts.authors }}</strong><small>Etkin koleksiyonda</small></div>
+  <div class="metric"><span>Okundu</span><strong>{{ counts.read }}</strong><small>{{ counts.reading }} okunuyor · {{ counts.unread }} okunmadı</small></div>
+  <div class="metric"><span>Ödünçte</span><strong>{{ counts.lent }}</strong><small>{{ counts.overdue }} gecikmiş</small></div>
+</div>
+<div class="dashboard-grid distributions">
+{% include "distribution.html" with heading="Kategoriler" items=categories ceiling=counts.copies key="category" %}
+{% include "timeline.html" %}
+{% include "distribution.html" with heading="Dolaplar" items=cabinets ceiling=counts.copies key="cabinet" %}
+{% include "distribution.html" with heading="Raflar" items=shelves ceiling=counts.copies key="shelf" %}
+</div>
+{% endblock %}

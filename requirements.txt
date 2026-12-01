@@ -1,0 +1,10 @@
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+asgiref==3.13.0
+cffi==2.1.1
+Django==5.2.19
+pillow==12.3.0
+pycparser==3.12
+sqlparse==0.6.1
+waitress==3.0.2
+xlsxwriter==3.3.4

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Yedeği geri yükle{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'backups' %}">← Yedekler</a>
+<header class="page-heading"><div><h1>Yedeği geri yükle</h1><p>{{ identifier }}</p></div></header>
+<section class="panel form-panel narrow">
+<p>Mevcut koleksiyonun güvenlik yedeği alınır. Seçili yedek devreye girince açık oturumlar kapanır.</p>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="fields">{% csrf_token %}<div><label for="restore-confirm">GERİ YÜKLE yazın</label><input id="restore-confirm" name="confirm" required autocomplete="off"></div><div><label for="restore-password">Yönetici parolası</label><input id="restore-password" type="password" name="password" required autocomplete="current-password"></div><button class="button danger" type="submit">Yedeği geri yükle</button></form>
+</section>
+{% endblock %}

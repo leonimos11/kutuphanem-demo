@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Ödünç kitaplar{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Ödünç kitaplar</h1><p>Fiziksel kopyaların iade durumunu takip edin.</p></div><a class="button secondary" href="{% url 'catalog' %}">Kitap seç</a></header>
+<div class="list-toolbar"><div class="segmented"><a href="{% url 'loans' %}" {% if not state %}aria-current="true"{% endif %}>Açık</a><a href="{% url 'loans' %}?durum=geciken" {% if state == 'geciken' %}aria-current="true"{% endif %}>Geciken</a><a href="{% url 'loans' %}?durum=gecmis" {% if state == 'gecmis' %}aria-current="true"{% endif %}>Geçmiş</a></div></div>
+{% if page.object_list %}<div class="panel table-wrap" tabindex="0" aria-label="Ödünç kayıtları"><table><thead><tr><th>Kitap ve kopya</th><th>Ödünç alan</th><th>Veriliş</th><th>Beklenen iade</th><th>Durum</th><th>Not</th></tr></thead><tbody>
+{% for loan in page %}<tr><td><a href="{% url 'book' loan.copy.book_id %}">{{ loan.copy.book.title }}</a><small>{{ loan.copy.pk }}</small></td><td>{{ loan.borrower }}</td><td>{{ loan.lent_on|date:"d.m.Y" }}</td><td>{{ loan.due_on|date:"d.m.Y"|default:"—" }}</td><td>{% if loan.returned_on %}İade · {{ loan.returned_on|date:"d.m.Y" }}{% else %}{% if loan.due_on and loan.due_on < today %}<span class="tag warn">Gecikmiş</span>{% endif %}<a href="{% url 'return_loan' loan.pk %}">İade al</a>{% endif %}</td><td>{{ loan.notes|default:"—"|linebreaksbr }}</td></tr>{% endfor %}
+</tbody></table></div>{% include "pagination.html" %}{% else %}<section class="panel empty"><p>Bu görünümde ödünç kaydı yok.</p></section>{% endif %}
+{% endblock %}

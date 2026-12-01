@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}İlk kurulum{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <section class="login-intro">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>Kütüphanem</span></div>
+    <div><h1>Kişisel<br>kütüphaneniz</h1><p>Kitaplarınızı ve fiziksel kopyalarını tek bir yerde yönetin.</p></div>
+    <div class="shelf-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+  <section class="login-box">
+    <h2>Yönetici hesabınızı oluşturun</h2>
+    <p class="muted">En az 12 karakterden oluşan bir parola seçin.</p>
+    <form method="post" class="fields">{% csrf_token %}{{ form.as_div }}<button class="button" type="submit">Kütüphaneyi aç</button></form>
+  </section>
+</div>
+{% endblock %}

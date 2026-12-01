@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ back }}">← Geri</a>
+<header class="page-heading"><div><h1>{{ title }}</h1>{% if detail %}<p>{{ detail }}</p>{% endif %}</div></header>
+<section class="panel form-panel narrow"><form method="post" class="fields">{% csrf_token %}{{ form.as_div }}<button class="button" type="submit">Kaydet</button></form></section>
+{% endblock %}

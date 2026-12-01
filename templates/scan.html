@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load static %}{% block title %}Barkodla kitap ekle{% endblock %}
+{% block head %}<script type="module" src="{% static 'scan.js' %}?v=4"></script>{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>{% if serial %}Seri barkod okut{% else %}Barkodla kitap ekle{% endif %}</h1><p>Kitabın arka kapağındaki ISBN barkodunu kameraya gösterin.</p></div><a class="button secondary" href="{% url 'manual' %}">Elle kitap ekle</a></header>
+<div class="segmented scan-tabs"><a href="{% url 'scan' %}" {% if not serial %}aria-current="true"{% endif %}>Tek kitap</a><a href="{% url 'scan' %}?mod=seri" {% if serial %}aria-current="true"{% endif %}>Seri okutma</a></div>
+<div id="scan-app" class="scan-grid" data-serial="{% if serial %}1{% else %}0{% endif %}"
+ data-lookup="{% url 'api_lookup' %}" data-record="{% url 'api_record' %}" data-undo="{% url 'api_undo' '00000000-0000-0000-0000-000000000000' %}" data-worker="{% static 'scan-worker.js' %}?v=3">
+  <section class="panel form-panel camera-panel">
+    <h2>Kamera</h2>
+    <div class="viewfinder"><video id="preview" playsinline muted hidden></video><div class="viewfinder-mask" id="video-mask" aria-hidden="true" hidden></div><span class="video-placeholder" id="video-placeholder">Kamera kapalı</span></div>
+    <div class="actions camera-actions"><button type="button" class="button" id="start-camera">Kamerayı aç</button><button type="button" class="button secondary" id="stop-camera" hidden>Kamerayı kapat</button><button type="button" class="button secondary" id="camera-shot" hidden>Net kareyi oku</button><label class="button secondary camera-photo" for="camera-photo">Fotoğraftan oku</label><input class="sr-only" id="camera-photo" type="file" accept="image/*" capture="environment"></div>
+    <div id="camera-controls" class="camera-controls fields" hidden>
+      <div><label for="camera-zoom">Yakınlaştırma</label><select id="camera-zoom"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="3">3×</option></select></div>
+      <div id="camera-lens-wrap" hidden><label for="camera-lens">Lens</label><select id="camera-lens"></select></div>
+      <button type="button" class="button secondary" id="camera-focus" hidden>Odakla</button>
+      <button type="button" class="button secondary" id="camera-torch" aria-pressed="false" hidden>Işık</button>
+    </div>
+    <p id="camera-help" class="camera-help" role="status"></p>
+    <form id="isbn-form" class="fields">
+      {% csrf_token %}<div><label for="isbn">ISBN’i elle gir</label><div class="input-action"><input id="isbn" name="isbn" maxlength="30" autocomplete="off" inputmode="text" autocapitalize="characters" required><button class="button secondary" type="submit">Sorgula</button></div></div>
+    </form>
+    <div class="fields scan-options">
+      <div><label for="shelf">Varsayılan raf</label><select id="shelf"><option value="">Konum atanmamış</option>{% for shelf in shelves %}<option value="{{ shelf.pk }}">{{ shelf }}</option>{% endfor %}</select></div>
+      {% if serial %}<label class="checkbox"><input id="scan-sound" type="checkbox"> Sesli bildirim</label>{% endif %}
+    </div>
+  </section>
+  <div class="scan-side">
+    <section class="panel form-panel">
+      <h2>Kitap bilgileri</h2>
+      <p id="scan-status" class="notice" role="status" aria-live="polite">Barkod okutun veya ISBN girin.</p>
+      <div id="preview-source" hidden></div>
+      <form id="scan-book" class="fields" hidden>
+        <div class="field-grid">
+          <div><label for="scan-title">Kitap adı</label><input id="scan-title" name="title" required maxlength="300"></div>
+          <div><label for="scan-subtitle">Alt başlık</label><input id="scan-subtitle" name="subtitle" maxlength="300"></div>
+          <div><label for="scan-authors">Yazarlar</label><input id="scan-authors" name="authors_text" maxlength="1300"></div>
+          <div><label for="scan-publisher">Yayınevi</label><input id="scan-publisher" name="publisher" maxlength="160"></div>
+          <div><label for="scan-date">Yayın tarihi</label><input id="scan-date" name="publication_date" type="date"></div>
+          <div><label for="scan-year">Yayın yılı</label><input id="scan-year" name="publication_year" type="number" min="1" max="9999"></div>
+          <div><label for="scan-edition">Baskı</label><input id="scan-edition" name="edition" maxlength="80"></div>
+          <div><label for="scan-pages">Sayfa sayısı</label><input id="scan-pages" name="pages" type="number" min="1" max="2147483647"></div>
+          <div><label for="scan-language">Dil</label><input id="scan-language" name="language" maxlength="60"></div>
+          <div><label for="scan-cats">Kategoriler</label><input id="scan-cats" name="categories_text" maxlength="1000"></div>
+        </div>
+        <div><label for="scan-desc">Açıklama</label><textarea id="scan-desc" name="description" rows="3" maxlength="16000"></textarea></div>
+        <button type="submit" class="button">Kitabı kaydet</button>
+      </form>
+      <div id="known-book" class="actions" hidden><a id="known-link">Kitap detayı</a><button class="button" type="button" id="add-copy">+ Bu baskının kopyasını ekle</button></div>
+      <div class="actions scan-actions"><button id="defer-book" class="button secondary" type="button" hidden>Bekleme listesine al</button><button id="clear-book" class="quiet" type="button" hidden>Başka kitap okut</button></div>
+    </section>
+    <section class="panel form-panel">
+      <h2>Tarama oturumu</h2>
+      <p>Kaydedilen <strong id="scan-count">0</strong> · Cihazda bekleyen <strong id="queue-count">0</strong></p>
+      <button id="retry-queue" class="button secondary" type="button" hidden>Bekleyenleri gönder</button>
+      <ul id="blocked-list" class="recent-scan"></ul>
+      <ul id="scan-recent" class="recent-scan"></ul>
+    </section>
+  </div>
+</div>
+<noscript><p class="notice error">Kamera ve ISBN sorgusu için JavaScript gerekli. Elle kitap ekleme sayfasını kullanabilirsiniz.</p></noscript>
+{% endblock %}

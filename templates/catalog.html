@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block title %}Kitaplar{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>{% if archive %}Arşiv{% else %}Tüm kitaplar{% endif %}</h1><p>{{ page.paginator.count }} fiziksel kopya</p></div><div class="actions"><a class="button secondary" href="{% url 'manual' %}">+ Elle ekle</a><a class="button" href="{% url 'scan' %}">Barkodla ekle</a></div></header>
+<div class="list-toolbar">
+  <div class="segmented" aria-label="Görünüm">
+    <a href="{% querystring view='cards' page=None %}" {% if mode == 'cards' %}aria-current="true"{% endif %}>Kart</a>
+    <a href="{% querystring view='table' page=None %}" {% if mode == 'table' %}aria-current="true"{% endif %}>Tablo</a>
+  </div>
+  <div class="actions">
+  {% if archive %}<a href="{% url 'catalog' %}">Etkin kitaplar</a>
+  {% else %}<a href="{% url 'catalog' %}?archive=1">Arşiv</a><a class="button secondary" href="{% querystring format='csv' page=None %}">CSV indir</a><a class="button secondary" href="{% querystring format='xlsx' page=None %}">Excel indir</a>{% endif %}
+  </div>
+</div>
+{% if not archive %}
+<details class="panel filters" {% if filters.errors %}open{% endif %}>
+  <summary>Arama ve filtreler</summary>
+  <form action="{% url 'catalog' %}" method="get">
+    <input type="hidden" name="view" value="{{ mode }}">
+    <div class="fields field-grid">{{ filters.as_div }}</div>
+    <div class="actions"><button class="button" type="submit">Uygula</button><a href="{% url 'catalog' %}?view={{ mode }}">Filtreleri temizle</a></div>
+  </form>
+</details>
+{% endif %}
+{% if page.object_list %}
+  {% if mode == "table" %}
+  <div class="table-wrap panel" tabindex="0" aria-label="Kitap tablosu"><table><thead><tr><th>Kitap</th><th>Yazar</th><th>ISBN</th><th>Konum</th><th>Durum</th><th>Eklenme</th></tr></thead><tbody>
+  {% for copy in page %}<tr><td><a class="item-name" href="{% url 'book' copy.book_id %}">{{ copy.book.title }}</a></td><td>{% for link in copy.book.author_links.all %}{{ link.author.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td><td>{{ copy.book.isbn13|default:"—" }}</td><td>{{ copy.shelf|default:"Atanmamış" }}</td><td>{% include "copy_status.html" %}</td><td>{{ copy.created_at|date:"d.m.Y" }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}
+  <ul class="book-grid">
+    {% for copy in page %}<li class="book-card">
+      <a href="{% url 'book' copy.book_id %}" class="card-link">
+        <div class="cover-area">{% if copy.book.cover_key %}<img src="{% url 'cover' copy.book.cover_key %}" loading="lazy" decoding="async" alt="">{% else %}<div class="cover-design tone-{% cycle 'a' 'b' 'c' 'd' %}" aria-hidden="true"><i></i><span>{{ copy.book.title|truncatechars:50 }}</span></div>{% endif %}</div>
+        <div class="card-meta"><strong>{{ copy.book.title }}</strong><small>{% for link in copy.book.author_links.all %}{{ link.author.name }}{% if not forloop.last %}, {% endif %}{% empty %}Yazar girilmemiş{% endfor %}</small></div>
+      </a><div class="card-footer">{% include "copy_status.html" %}<small>{{ copy.shelf|default:"Konum atanmamış" }}</small></div>
+    </li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% include "pagination.html" %}
+{% else %}<section class="panel empty"><h2>{% if archive %}Arşiv boş{% elif request.GET.q or filters.errors %}Eşleşen kitap bulunamadı{% else %}Bu listede kitap yok{% endif %}</h2><p>Filtreleri değiştirebilir veya yeni kayıt ekleyebilirsiniz.</p></section>{% endif %}
+{% endblock %}

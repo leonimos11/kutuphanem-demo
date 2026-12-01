@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}{% if editing %}Baskıyı düzenle{% else %}Elle kitap ekle{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% if editing %}{% url 'book' book.pk %}{% else %}{% url 'catalog' %}{% endif %}">← Geri</a>
+<header class="page-heading"><div><h1>{% if editing %}Baskıyı düzenle{% else %}Elle kitap ekle{% endif %}</h1><p>ISBN’siz kitaplar için kitap adıyla başlayabilirsiniz.</p></div></header>
+<form method="post" enctype="multipart/form-data" class="form-stack">
+{% csrf_token %}
+<section class="panel form-panel"><h2>Kitap bilgileri</h2><div class="fields field-grid">{{ form.as_div }}</div></section>
+{% if copy_form %}<section class="panel form-panel"><h2>Fiziksel kopya</h2><div class="fields field-grid">{{ copy_form.as_div }}</div></section>{% endif %}
+<button class="button" type="submit">Kaydet</button>
+</form>
+{% endblock %}

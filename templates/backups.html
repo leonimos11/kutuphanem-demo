@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Yedekleme{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Yedekleme</h1><p>Veritabanı ve yerel kapak arşivleri.</p></div><form method="post" action="{% url 'backup_create' %}">{% csrf_token %}<button class="button" type="submit">Şimdi yedekle</button></form></header>
+{% if last_run.error %}<p class="notice error">{{ last_run.error }}</p>{% endif %}
+{% if last_run.last_ok %}<p>Son başarılı yedek · <time data-date="{{ last_run.last_ok }}">{{ last_run.last_ok }}</time></p>{% endif %}
+<p class="muted">Harici disk {% if external %}yapılandırıldı{% else %}yapılandırılmadı{% endif %}.</p>
+<section class="panel"><header class="panel-title"><h2>Yedek geçmişi</h2></header><ul class="item-list">
+{% for item in history %}<li><div><div><strong>{{ item.kind }}</strong><small><time data-date="{{ item.created }}">{{ item.created }}</time> · {{ item.covers|length }} kapak</small></div></div>{% if not item.damaged %}<div class="actions">
+<form method="post" action="{% url 'backup_verify' item.id %}">{% csrf_token %}<button class="quiet" type="submit">Doğrula</button></form>
+<a href="{% url 'backup_download' item.id %}">ZIP indir</a><a href="{% url 'backup_restore' item.id %}">Geri yükle</a>
+</div>{% endif %}</li>
+{% empty %}<li>Henüz yedek oluşturulmadı.</li>{% endfor %}</ul></section>
+{% endblock %}

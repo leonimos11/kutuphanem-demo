@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kütüphanem ile örnek bir kitap kataloğunu tarayıcıda yönet.">
+  <title>Kütüphanem · Demo</title>
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <header class="demo-header">
+    <a class="brand" href="./">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Kütüphanem<small>Tarayıcı demosu</small></span>
+    </a>
+    <a href="https://github.com/leonimos11/kutuphanem-demo">Kaynak kodu</a>
+  </header>
+  <main id="icerik" class="demo-main">
+    <section class="demo-intro" aria-labelledby="baslik">
+      <div>
+        <h1 id="baslik">Kitaplığım</h1>
+        <p>Örnek koleksiyonu keşfet veya kendi kitaplarını ekle. Değişiklikler bu tarayıcıda saklanır.</p>
+      </div>
+      <button class="button" id="add" type="button">Kitap ekle</button>
+    </section>
+    <div class="metrics demo-metrics">
+      <div class="metric"><span>Kitap</span><strong id="total">0</strong></div>
+      <div class="metric"><span>Okunan</span><strong id="read">0</strong></div>
+      <div class="metric"><span>Ödünçte</span><strong id="lent">0</strong></div>
+    </div>
+    <section aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Katalog</h2>
+      <div class="demo-controls">
+        <label>Kitap ara<input id="search" type="search" placeholder="Başlık, yazar veya ISBN"></label>
+        <label>Raf<select id="shelf-filter"></select></label>
+        <label>Durum<select id="status-filter">
+          <option value="">Tümü</option>
+          <option value="read">Okunan</option>
+          <option value="unread">Okunmamış</option>
+          <option value="lent">Ödünçte</option>
+        </select></label>
+      </div>
+      <p id="result-count" class="demo-result" aria-live="polite"></p>
+      <ul id="books" class="book-grid"></ul>
+      <p id="empty" class="panel empty" hidden>Bu filtrelerle eşleşen kitap yok.</p>
+    </section>
+    <footer class="demo-footer"><button type="button" id="reset" class="button secondary">Örnek koleksiyonu sıfırla</button></footer>
+    <p id="notice" role="status"></p>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="book-form">
+      <h2 id="editor-title">Kitap ekle</h2>
+      <label>Başlık<input name="title" required maxlength="150"></label>
+      <label>Yazar<input name="author" maxlength="120"></label>
+      <label>ISBN<input name="isbn" inputmode="numeric" maxlength="20"></label>
+      <label>Raf<input name="shelf" list="shelf-names" maxlength="60"></label>
+      <datalist id="shelf-names"></datalist>
+      <div class="demo-checkboxes">
+        <label><input name="read" type="checkbox"> Okundu</label>
+        <label><input name="lent" type="checkbox"> Ödünçte</label>
+      </div>
+      <div class="demo-actions">
+        <button class="button" type="submit">Kaydet</button>
+        <button id="cancel" type="button" class="button secondary">Vazgeç</button>
+        <button id="remove" type="button" class="button secondary" hidden>Sil</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="book-card">
+    <li class="book-card">
+      <div class="cover-area" aria-hidden="true"><div class="cover-design"><i></i><span></span></div></div>
+      <div class="card-meta"><strong></strong><small></small></div>
+      <div class="card-footer"><small></small><button type="button" class="button secondary">Düzenle</button></div>
+    </li>
+  </template>
+</body>
+</html>

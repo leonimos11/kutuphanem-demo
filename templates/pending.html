@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Bekleme listesi{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Bekleme listesi</h1><p>Bilgilerini daha sonra tamamlamak üzere ayırdığınız ISBN’ler.</p></div><a class="button" href="{% url 'scan' %}?mod=seri">Seri okut</a></header>
+<section class="panel"><ul class="item-list">
+{% for item in page %}<li><div><div><strong>{{ item.isbn13 }}</strong><small>{{ item.shelf|default:"Konum atanmamış" }} · {{ item.created_at|date:"d.m.Y" }}</small></div></div><div class="actions"><a href="{% url 'manual' %}?pending={{ item.isbn13 }}">Bilgileri gir</a><form method="post" action="{% url 'remove_pending' item.pk %}" data-confirm="Bekleme kaydı kaldırılsın mı?">{% csrf_token %}<button class="quiet" type="submit">Kaldır</button></form></div></li>{% empty %}<li>Bekleyen ISBN yok.</li>{% endfor %}
+</ul></section>{% include "pagination.html" %}
+{% endblock %}

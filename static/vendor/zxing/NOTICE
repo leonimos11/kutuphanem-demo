@@ -1,0 +1,6 @@
+Includes the reader-only distribution of zxing-wasm 3.1.8 by Ze-Zheng Wu,
+built from ZXing-C++ and distributed from the npm registry.
+Source: https://github.com/Sec-ant/zxing-wasm/tree/v3.1.8
+Upstream: https://github.com/zxing-cpp/zxing-cpp
+npm tarball SHA-512 (base64):
+FpxLK7/lfZrlnmqoRUZd+4qpVlYabsuPx6tRxzN7V/E9IwijQ1dOJSlJGHoA2Yc62hkdvzDD8+qjRPGUx+5j+g==

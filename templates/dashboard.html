@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Ana panel{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Kütüphaneniz</h1><p>Kitaplarınızı, raflarınızı ve ödünç kayıtlarınızı takip edin.</p></div><a class="button secondary" href="{% url 'manual' %}">+ Elle kitap ekle</a></header>
+<div class="metrics">
+  <a class="metric" href="{% url 'catalog' %}"><span>Fiziksel kitap</span><strong>{{ counts.copies }}</strong><small>{{ counts.editions }} farklı baskı</small></a>
+  <a class="metric" href="{% url 'catalog' %}?reading=read"><span>Okunan</span><strong>{{ counts.read }}</strong><small>{{ counts.unread }} okunmadı · {{ counts.reading }} okunuyor</small></a>
+  <a class="metric" href="{% url 'loans' %}"><span>Ödünçte</span><strong>{{ counts.lent }}</strong><small class="{% if counts.overdue %}warning-text{% endif %}">{{ counts.overdue }} gecikmiş</small></a>
+  <a class="metric" href="{% url 'statistics' %}"><span>Yazar</span><strong>{{ counts.authors }}</strong><small>Etkin koleksiyonda</small></a>
+</div>
+<div class="dashboard-grid">
+  <section class="panel"><header class="panel-title"><h2>Son eklenenler</h2><a href="{% url 'catalog' %}?sort=new">Tümünü gör</a></header>
+  {% if recent %}<ul class="item-list">{% for copy in recent %}<li><div>{% include "mini_cover.html" with book=copy.book %}<div><a class="item-name" href="{% url 'book' copy.book_id %}">{{ copy.book.title }}</a><small>{% for link in copy.book.author_links.all %}{{ link.author.name }}{% if not forloop.last %}, {% endif %}{% empty %}Yazar girilmemiş{% endfor %}</small></div></div><small>{{ copy.created_at|date:"j M" }}</small></li>{% endfor %}</ul>
+  {% else %}<div class="empty"><span class="empty-icon" aria-hidden="true">▤</span><h3>İlk kitabınızı ekleyin</h3><p>Kitabın barkodunu okutabilir veya bilgilerini elle girebilirsiniz.</p><a class="button" href="{% url 'scan' %}">Barkod okut</a></div>{% endif %}
+  </section>
+  <section class="panel"><header class="panel-title"><h2>Raflarda</h2><a href="{% url 'locations' %}">Konumları aç</a></header>
+  {% if cabinets %}<ul class="item-list compact">{% for cabinet in cabinets %}<li><span>{{ cabinet.name }}</span><strong>{{ cabinet.total }}</strong></li>{% endfor %}<li><span>Konum atanmamış</span><strong>{{ unplaced }}</strong></li></ul>
+  {% else %}<div class="empty small"><p>Kitapları bulmayı kolaylaştırmak için dolap ve raf ekleyin.</p><a href="{% url 'add_location' 'dolap' %}">Dolap ekle</a></div>{% endif %}
+  </section>
+</div>
+<div class="dashboard-grid distributions">
+  {% include "distribution.html" with heading="Kategoriler" items=categories ceiling=counts.copies key="category" limit=7 %}
+  {% include "timeline.html" %}
+</div>
+{% endblock %}

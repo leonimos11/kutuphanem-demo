@@ -1,0 +1,3 @@
+<section class="panel"><header class="panel-title"><h2>{{ heading }}</h2></header>
+{% if items %}<ul class="bar-list">{% for item in items %}{% if not limit or forloop.counter <= limit %}<li><div>{% if key == "category" %}<a href="{% url 'catalog' %}?category={{ item.pk }}">{{ item.name }}</a>{% elif key == "cabinet" %}<a href="{% url 'catalog' %}?cabinet={{ item.pk }}">{{ item.name }}</a>{% else %}<a href="{% url 'catalog' %}?shelf={{ item.pk }}">{{ item }}</a>{% endif %}<strong>{{ item.total }}</strong></div><meter min="0" max="{{ ceiling|default:1 }}" value="{{ item.total }}" aria-label="{{ item.name }} kitap sayısı"></meter></li>{% endif %}{% endfor %}</ul>
+{% else %}<div class="empty small"><p>Henüz kayıt yok.</p></div>{% endif %}</section>
