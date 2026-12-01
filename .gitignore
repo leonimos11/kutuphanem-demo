@@ -20,3 +20,4 @@ collected/
 *.mobileconfig
 *.pfx
 node_modules/
+/docs/browser-app.zip

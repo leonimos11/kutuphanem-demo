@@ -106,7 +106,7 @@ def filtered_copies(filters):
     copies = copy_queryset()
     if query := search_text(filters.get("q", "")):
         for term in query.split()[:12]:
-            if len(term) >= 3 and term.isalnum():
+            if getattr(settings, "BROWSER_FTS", True) and len(term) >= 3 and term.isalnum():
                 quoted = '"' + term.replace('"', '""') + '"'
                 ids = RawSQL("SELECT rowid FROM catalog_book_fts WHERE catalog_book_fts MATCH %s",
                              (quoted,), output_field=models.BigIntegerField())

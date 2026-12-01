@@ -4,7 +4,13 @@ Türkçe bir kişisel kütüphane uygulaması. Kitap baskılarını, fiziksel ko
 
 [Tarayıcı demosunu aç](https://leonimos11.github.io/kutuphanem-demo/)
 
-Demo örnek bir katalogla açılır. Kitap ekleyebilir, düzenleyebilir, raflara göre filtreleyebilir ve ödünç durumunu yönetebilirsiniz. Değişiklikler tarayıcının yerel deposunda saklanır. Demo sunucu veya API anahtarı gerektirmez.
+GitHub Pages sürümü özgün Django ekranlarını ve SQLite veritabanını WebAssembly üzerinden tarayıcıda çalıştırır. İlk açılışta bir örnek katalog hazırlanır ve tarayıcıya özel bir yönetici hesabı oluşturabilirsiniz. Hesap ve kayıtlar bu tarayıcıda saklanır. Harici ISBN sağlayıcıları ve yerel ağdaki telefon köprüsü bu sürümde kapalıdır.
+
+GitHub Pages paketi, takip edilen kaynaklardan şu komutla üretilir.
+
+```sh
+python browser_demo/build.py
+```
 
 ## Django uygulamasını yerelde çalıştırma
 
