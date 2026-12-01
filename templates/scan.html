@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load static %}{% block title %}Barkodla kitap ekle{% endblock %}
-{% block head %}<script type="module" src="{% static 'scan.js' %}?v=4"></script>{% endblock %}
+{% block head %}<script type="module" src="{% static 'scan.js' %}?v=5"></script>{% endblock %}
 {% block content %}
 <header class="page-heading"><div><h1>{% if serial %}Seri barkod okut{% else %}Barkodla kitap ekle{% endif %}</h1><p>Kitabın arka kapağındaki ISBN barkodunu kameraya gösterin.</p></div><a class="button secondary" href="{% url 'manual' %}">Elle kitap ekle</a></header>
 <div class="segmented scan-tabs"><a href="{% url 'scan' %}" {% if not serial %}aria-current="true"{% endif %}>Tek kitap</a><a href="{% url 'scan' %}?mod=seri" {% if serial %}aria-current="true"{% endif %}>Seri okutma</a></div>

@@ -1,4 +1,4 @@
-import {CameraScanner} from "./scan-camera.js?v=3";
+import {CameraScanner} from "./scan-camera.js?v=4";
 
 const app = document.querySelector("#scan-app");
 const $ = (id) => document.getElementById(id);

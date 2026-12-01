@@ -111,6 +111,23 @@ function htmlImage(file) {
   });
 }
 
+function cameraErrorMessage(error) {
+  switch (error.name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "Kamera iznini kontrol edin. İzin penceresi açılmıyorsa sayfayı Safari, Chrome veya Edge’de açın.";
+    case "NotFoundError":
+      return "Bu cihazda kullanılabilir bir kamera bulunamadı. Fotoğraftan okuyabilir veya ISBN’i elle girebilirsiniz.";
+    case "NotReadableError":
+    case "AbortError":
+      return "Kamerayı kullanan başka bir uygulama varsa kapatıp tekrar deneyin.";
+    case "TimeoutError":
+      return "Tarayıcı kamera isteğine yanıt vermedi. İzin penceresini kontrol edin veya sayfayı Safari, Chrome ya da Edge’de açın.";
+    default:
+      return "Kamera açılamadı. Tekrar deneyin veya Fotoğraftan oku seçeneğini kullanın.";
+  }
+}
+
 export class CameraScanner {
   constructor(elements, {workerUrl, busy, read, note}) {
     this.ui = elements;
@@ -175,22 +192,34 @@ export class CameraScanner {
   async start(deviceId = "") {
     if (this.photoBusy) return;
     if (!navigator.mediaDevices?.getUserMedia || !this.picture) {
-      this.note("Kamera için güvenilir HTTPS gerekir. Fotoğraftan okuyabilir veya ISBN’i elle girebilirsiniz.", "error");
+      this.setHelp(window.isSecureContext
+        ? "Bu tarayıcı kameraya erişim sunmuyor. Safari, Chrome veya Edge’de açın ya da fotoğraftan okuyun."
+        : "Kamera için güvenilir HTTPS gerekir. Fotoğraftan okuyabilir veya ISBN’i elle girebilirsiniz.");
       return;
     }
     this.stop();
     const revision = this.revision;
     this.ui.start.disabled = true;
+    this.ui.stop.textContent = "İptal";
+    this.ui.stop.hidden = false;
+    this.setHelp("Tarayıcı kamera izni bekliyor. İzin sorulursa onaylayın.");
     const selection = deviceId ? {deviceId: {exact: deviceId}} : {facingMode: {ideal: "environment"}};
     this.baseConstraints = {...selection, width: {ideal: 1920}, height: {ideal: 1080},
       frameRate: {ideal: 24}};
 
+    let timer;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({audio: false, video: this.baseConstraints});
-      if (revision !== this.revision) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
+      const requested = navigator.mediaDevices.getUserMedia({audio: false, video: this.baseConstraints}).then((stream) => {
+        if (revision !== this.revision) stream.getTracks().forEach((track) => track.stop());
+        return stream;
+      });
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new DOMException("Kamera isteği zaman aşımına uğradı.", "TimeoutError")), 12000);
+      });
+      const stream = await Promise.race([requested, deadline]);
+      clearTimeout(timer);
+      if (revision !== this.revision) return;
+      this.setHelp("Kamera açılıyor…");
       this.stream = stream;
       this.track = stream.getVideoTracks()[0];
       this.ui.video.srcObject = stream;
@@ -213,6 +242,7 @@ export class CameraScanner {
       if (this.hardwareZoom) await this.changeZoom(1);
       if (revision !== this.revision) return;
       this.ui.start.hidden = true;
+      this.ui.stop.textContent = "Kamerayı kapat";
       this.ui.stop.hidden = false;
       this.ui.placeholder.hidden = true;
       this.ui.mask.hidden = false;
@@ -235,13 +265,14 @@ export class CameraScanner {
           this.note("Kamera kapandı. Yeniden açabilir veya fotoğraftan okuyabilirsiniz.", "warm");
         }
       }, {once: true});
-    } catch {
+    } catch (error) {
       if (revision === this.revision) {
         this.stop();
-        this.note("Kamera açılamadı. Kamera iznini kontrol edin veya fotoğraftan okuyun.", "error");
+        this.setHelp(cameraErrorMessage(error));
       }
     } finally {
-      if (revision === this.revision || !this.track) this.ui.start.disabled = false;
+      clearTimeout(timer);
+      if (revision === this.revision) this.ui.start.disabled = false;
     }
   }
 
