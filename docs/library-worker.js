@@ -21,7 +21,7 @@ async function start() {
     fetch(packageURL, { cache: "no-cache" }),
   ]);
   if (!bundle.ok) throw new Error("Uygulama paketi bulunamadı.");
-  await runtime.loadPackage(["pillow", "argon2-cffi"]);
+  await runtime.loadPackage("pillow");
   runtime.unpackArchive(await bundle.arrayBuffer(), "zip", { extractDir: "/app" });
   const fs = runtime.FS;
   fs.mkdir("/persist");

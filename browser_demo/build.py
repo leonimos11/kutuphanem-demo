@@ -23,8 +23,7 @@ def build():
              "--dest", temporary, *wheels], check=True,
         )
         with ZipFile(ROOT / "docs/browser-app.zip", "w", ZIP_DEFLATED) as bundle:
-            for adapter in ("bridge.py", "browser_hasher.py"):
-                bundle.write(ROOT / "browser_demo" / adapter, adapter)
+            bundle.write(ROOT / "browser_demo/bridge.py", "bridge.py")
             tracked = subprocess.check_output(
                 ["git", "ls-files", "-z", "--", *SOURCE], cwd=ROOT,
             ).decode().split("\0")

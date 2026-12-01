@@ -1,10 +1,10 @@
 const status = document.getElementById("loading");
 const retry = document.getElementById("retry");
-const build = "browser-10";
+const build = "browser-11";
 
 async function openLibrary() {
   retry.hidden = true;
-  status.textContent = "Örnek kütüphane hazırlanıyor. Hesap ve kitaplar bu tarayıcıda saklanır.";
+  status.textContent = "Örnek kütüphane hazırlanıyor. Kitaplar bu tarayıcıda saklanır.";
   try {
     const script = new URL("./library-worker.js?v=" + build, location.href).href;
     await navigator.serviceWorker.register(script, { type: "module" });

@@ -48,14 +48,19 @@ def download(request, identifier):
 
 def restore(request, identifier):
     if request.method == "POST":
-        if request.POST.get("confirm") != "GERİ YÜKLE" or not request.user.check_password(request.POST.get("password", "")):
-            return render(request, "restore.html", {"identifier": identifier,
-                          "error": "Yönetici parolasını ve onay metnini kontrol edin."}, status=400)
+        browser_demo = getattr(request, "browser_demo", False)
+        confirmed = request.POST.get("confirm") == "GERİ YÜKLE"
+        if not confirmed or (not browser_demo and not request.user.check_password(request.POST.get("password", ""))):
+            error = ("Onay metnini kontrol edin." if browser_demo else
+                     "Yönetici parolasını ve onay metnini kontrol edin.")
+            return render(request, "restore.html", {"identifier": identifier, "error": error}, status=400)
         try:
             storage.restore(identifier, maintenance_locked=True)
         except (storage.BackupError, OSError, sqlite3.Error, ValueError) as exc:
             return render(request, "restore.html", {"identifier": identifier,
                           "error": f"Geri yükleme tamamlanamadı. {exc}"}, status=409)
+        if browser_demo:
+            return redirect("backups")
         response = redirect(reverse("login") + "?restore=1")
         response.delete_cookie(storage.settings.SESSION_COOKIE_NAME, samesite="Strict")
         return response

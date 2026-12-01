@@ -26,7 +26,7 @@
       <a href="{% url 'backups' %}" {% if active == 'backups' %}aria-current="page"{% endif %}><span aria-hidden="true">↺</span>Yedekleme</a>
       <a href="{% url 'preferences' %}" {% if active == 'preferences' %}aria-current="page"{% endif %}><span aria-hidden="true">⚙</span>Ayarlar</a>
     </nav>
-    <form method="post" action="{% url 'logout' %}" class="signout">{% csrf_token %}<button class="quiet" type="submit">Oturumu kapat</button></form>
+    {% if not request.browser_demo %}<form method="post" action="{% url 'logout' %}" class="signout">{% csrf_token %}<button class="quiet" type="submit">Oturumu kapat</button></form>{% endif %}
   </aside>
   {% endwith %}
   <header class="topbar">

@@ -44,6 +44,26 @@ def load_state():
         (HOME / "live").symlink_to(active, target_is_directory=True)
 
 
+class BrowserVisitorMiddleware:
+    """The public demo has a private database in each browser and no accounts."""
+
+    def __init__(self, get_response):
+        from django.contrib.auth import get_user_model
+
+        self.get_response = get_response
+        self.visitor = get_user_model()(username="Demo")
+
+    def __call__(self, request):
+        from django.shortcuts import redirect
+        from django.urls import reverse
+
+        if request.path in (reverse("login"), reverse("setup"), reverse("logout")):
+            return redirect("dashboard")
+        request.user = self.visitor
+        request.browser_demo = True
+        return self.get_response(request)
+
+
 def configure(host, script_name):
     global application
     HOME.mkdir(exist_ok=True)
@@ -64,9 +84,10 @@ def configure(host, script_name):
     settings.ALLOWED_HOSTS = [host]
     settings.DEBUG_PROPAGATE_EXCEPTIONS = True
     settings.STATIC_URL = script_name + "/statik/"
-    settings.PASSWORD_HASHERS = ["browser_hasher.BrowserArgon2PasswordHasher"]
     settings.MIDDLEWARE = [
-        item for item in settings.MIDDLEWARE if item != "kutuphane.middleware.MaintenanceGate"
+        "bridge.BrowserVisitorMiddleware" if item == "django.contrib.auth.middleware.AuthenticationMiddleware"
+        else item
+        for item in settings.MIDDLEWARE if item != "kutuphane.middleware.MaintenanceGate"
     ]
 
     with contextlib.closing(sqlite3.connect(":memory:")) as database:
