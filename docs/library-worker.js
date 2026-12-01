@@ -34,7 +34,8 @@ async function start() {
   return { bridge, fs };
 }
 
-async function dispatch(request, url) {
+async function dispatch(event, url) {
+  const request = event.request;
   starting ??= start();
   const { bridge, fs } = await starting;
   if (url.pathname === app.pathname + "hazir/") return new Response(null, { status: 204 });
@@ -42,8 +43,14 @@ async function dispatch(request, url) {
   const headers = Object.fromEntries(request.headers);
   headers["x-browser-demo-host"] = url.host;
   const writing = !["GET", "HEAD", "OPTIONS"].includes(request.method);
-  if (writing && (headers.origin !== url.origin || headers["sec-fetch-site"] === "cross-site")) {
-    return new Response("İstek doğrulanamadı.", { status: 403 });
+  if (writing) {
+    const client = event.clientId && await self.clients.get(event.clientId);
+    const localClient = client && client.url.startsWith(app.href);
+    if ((headers.origin && headers.origin !== url.origin) ||
+        (!headers.origin && !localClient) || headers["sec-fetch-site"] === "cross-site") {
+      return new Response("İstek doğrulanamadı.", { status: 403 });
+    }
+    headers.origin ??= url.origin;
   }
   const body = writing ? new Uint8Array(await request.arrayBuffer()) : new Uint8Array();
   if (body.byteLength > 14 * 1024 * 1024) return new Response("Dosya çok büyük.", { status: 413 });
@@ -70,7 +77,7 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== app.origin || !url.pathname.startsWith(app.pathname)) return;
-  const response = tail.then(() => dispatch(event.request, url)).catch((error) => {
+  const response = tail.then(() => dispatch(event, url)).catch((error) => {
     console.error(error);
     const message = app.hostname === "127.0.0.1" ? String(error) : "Kütüphane açılamadı. Demo başlangıç sayfasından tekrar deneyin.";
     return new Response(message, {
