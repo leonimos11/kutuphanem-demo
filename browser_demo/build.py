@@ -13,7 +13,7 @@ PINNED = {"asgiref", "django", "sqlparse", "xlsxwriter"}
 
 
 def build():
-    for asset in ("library.css", "theme.js"):
+    for asset in ("favicon.png", "library.css", "theme.js"):
         copyfile(ROOT / "static" / asset, ROOT / "docs" / asset)
     wheels = [
         line for line in (ROOT / "requirements.txt").read_text().splitlines()

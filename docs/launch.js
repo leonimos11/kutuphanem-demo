@@ -1,6 +1,6 @@
 const status = document.getElementById("loading");
 const retry = document.getElementById("retry");
-const build = "browser-14";
+const build = "browser-15";
 
 async function openLibrary() {
   retry.hidden = true;
