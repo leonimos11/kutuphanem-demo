@@ -2,15 +2,31 @@
 
 const menu = document.querySelector(".menu-toggle");
 const sidebar = document.querySelector(".sidebar");
-menu?.addEventListener("click", () => {
-  const open = menu.getAttribute("aria-expanded") !== "true";
+const backdrop = document.querySelector(".mobile-backdrop");
+const phoneLayout = window.matchMedia("(max-width: 760px)");
+
+function toggleMenu(open, restoreFocus = false) {
   menu.setAttribute("aria-expanded", String(open));
   sidebar.classList.toggle("is-open", open);
+  backdrop.hidden = !open;
+  document.body.classList.toggle("menu-open", open);
+  if (open) (sidebar.querySelector("[aria-current]") || sidebar.querySelector("a")).focus();
+  if (restoreFocus) menu.focus();
+}
+
+menu?.addEventListener("click", () => toggleMenu(menu.getAttribute("aria-expanded") !== "true"));
+backdrop?.addEventListener("click", () => toggleMenu(false, true));
+phoneLayout.addEventListener("change", () => {
+  if (sidebar?.classList.contains("is-open")) toggleMenu(false);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && sidebar?.classList.contains("is-open")) {
-    menu.click();
-    menu.focus();
+    toggleMenu(false, true);
+  }
+});
+document.addEventListener("focusin", (event) => {
+  if (sidebar?.classList.contains("is-open") && !sidebar.contains(event.target) && event.target !== menu) {
+    toggleMenu(false);
   }
 });
 document.querySelectorAll("form[data-confirm]").forEach((form) => {

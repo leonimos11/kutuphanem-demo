@@ -1,7 +1,16 @@
 {% extends "base.html" %}{% block title %}Ayarlar{% endblock %}
 {% block content %}
-<header class="page-heading"><div><h1>Ayarlar</h1><p>Kitap bilgisi kaynaklarını yönetin.</p></div></header>
-<section class="panel form-panel narrow"><h2>Harici ISBN sorguları</h2>
+<header class="page-heading"><div><h1>Ayarlar</h1></div></header>
+<section class="panel form-panel narrow">
+  <h2>Görünüm</h2>
+  <fieldset class="theme-options">
+    <legend class="sr-only">Tema</legend>
+    <label><input type="radio" name="library-theme" value="light" checked> Açık</label>
+    <label><input type="radio" name="library-theme" value="dark"> Koyu</label>
+  </fieldset>
+  <p class="theme-status muted" role="status" hidden>Tema tercihi bu tarayıcıda saklanamadı.</p>
+</section>
+<section class="panel form-panel narrow spacer"><h2>Harici ISBN sorguları</h2>
 {% if not approved %}<p class="notice">Harici sorgular kapalı. Etkinleştirme için önce Mac’te hizmet yapılandırmasına izin verilmesi gerekir.</p>{% else %}<p>Etkin kaynaklara aradığınız ISBN gönderilir.</p>{% endif %}
 {% if not google_ready %}<p class="muted">Google Books için Mac’te bir API anahtarı yapılandırılmalı.</p>{% endif %}
 <form method="post" class="fields">{% csrf_token %}{{ form.as_div }}{% if approved %}<button type="submit" class="button">Ayarları kaydet</button>{% endif %}</form>

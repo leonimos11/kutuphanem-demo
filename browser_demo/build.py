@@ -3,6 +3,7 @@
 import subprocess
 import sys
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -12,6 +13,8 @@ PINNED = {"asgiref", "django", "sqlparse", "xlsxwriter"}
 
 
 def build():
+    for asset in ("library.css", "theme.js"):
+        copyfile(ROOT / "static" / asset, ROOT / "docs" / asset)
     wheels = [
         line for line in (ROOT / "requirements.txt").read_text().splitlines()
         if line.split("==")[0].lower() in PINNED

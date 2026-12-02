@@ -2,11 +2,12 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f4">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f1eb">
   <title>{% block title %}Kütüphanem{% endblock %} · Kütüphanem</title>
-  <link rel="stylesheet" href="{% static 'library.css' %}">
-  <script src="{% static 'library.js' %}" defer></script>
+  <script src="{% static 'theme.js' %}?v=1"></script>
+  <link rel="stylesheet" href="{% static 'library.css' %}?v=14">
+  <script src="{% static 'library.js' %}?v=2" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body {% if request.META.LIBRARY_LOCAL or request.META.LIBRARY_PHONE %}data-lease="{% url 'browser_lease' %}"{% endif %} class="{% if request.user.is_authenticated %}signed-in{% else %}signed-out{% endif %}">
@@ -28,9 +29,8 @@
     </nav>
     {% if not request.browser_demo %}<form method="post" action="{% url 'logout' %}" class="signout">{% csrf_token %}<button class="quiet" type="submit">Oturumu kapat</button></form>{% endif %}
   </aside>
-  {% endwith %}
   <header class="topbar">
-    <button type="button" class="menu-toggle secondary" aria-controls="navigation" aria-expanded="false">Menü</button>
+    <a class="mobile-brand" href="{% url 'dashboard' %}">Kütüphanem</a>
     <form class="top-search" action="{% url 'catalog' %}" method="get" role="search">
       <span class="search-icon" aria-hidden="true"></span>
       <label class="sr-only" for="top-search">Kütüphanede ara</label>
@@ -38,6 +38,15 @@
     </form>
     <a class="button scan-shortcut" href="{% url 'scan' %}?mod=seri"><span aria-hidden="true">▥</span> Barkod okut</a>
   </header>
+  <div class="mobile-backdrop" hidden></div>
+  <nav class="mobile-nav" aria-label="Telefon menüsü">
+    <a href="{% url 'dashboard' %}" {% if active == 'dashboard' %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span>Ana panel</a>
+    <a href="{% url 'catalog' %}" {% if active == 'catalog' or active == 'book' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span>Kitaplar</a>
+    <a href="{% url 'scan' %}" {% if active == 'scan' %}aria-current="page"{% endif %}><span aria-hidden="true">▥</span>Barkod</a>
+    <a href="{% url 'locations' %}" {% if active == 'locations' or active == 'add_location' or active == 'edit_location' %}aria-current="page"{% endif %}><span aria-hidden="true">▣</span>Raflar</a>
+    <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false"><span aria-hidden="true">☰</span>Menü</button>
+  </nav>
+  {% endwith %}
 {% endif %}
 <main id="icerik" class="main">
   {% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
